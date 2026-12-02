@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Sign in — ZeroVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-brand-badge">
+        <svg class="icon auth-badge-icon"><use href="#icon-shield"></use></svg>
+      </div>
+      <h1>Sign in to ZeroVault</h1>
+      <p class="auth-subtitle">Your credentials are decrypted strictly on this device.</p>
+    </div>
+
+    <div class="security-callout">
+      <svg class="icon security-callout-icon"><use href="#icon-lock"></use></svg>
+      <span>Zero-Knowledge Architecture: Your master password never leaves your browser.</span>
+    </div>
+
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <div class="input-with-icon">
+          <svg class="icon input-adornment-icon"><use href="#icon-user"></use></svg>
+          <input class="form-input has-icon" type="text" id="username" name="username"
+                 autocomplete="username" required maxlength="80" autofocus placeholder="Enter your username">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="flex-between">
+          <label class="form-label" for="password">Master Password</label>
+        </div>
+        <div class="password-input-group">
+          <div class="input-with-icon flex-1">
+            <svg class="icon input-adornment-icon"><use href="#icon-key"></use></svg>
+            <input class="form-input has-icon text-mono" type="password" id="password" name="password"
+                   autocomplete="current-password" required placeholder="Enter master password">
+          </div>
+          <button class="btn-icon btn-pw-toggle" type="button" id="login-toggle-pw" aria-label="Toggle password visibility" title="Show/Hide">
+            <svg class="icon icon-pw-show"><use href="#icon-eye"></use></svg>
+            <svg class="icon icon-pw-hide hidden"><use href="#icon-eye-off"></use></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-error hidden" id="login-error" role="alert"></div>
+
+      <button class="btn btn-primary btn-block btn-lg mt-2" type="submit" id="login-submit">
+        <svg class="icon"><use href="#icon-unlock"></use></svg>
+        <span>Unlock Vault</span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="text-muted text-sm">
+        Don't have an account yet? <a class="auth-link" href="{{ url_for('views.register_page') }}">Create free vault</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

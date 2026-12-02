@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}ZeroVault — Zero-Knowledge Password Manager{% endblock %}</title>
+
+  <script src="{{ url_for('static', filename='js/theme-init.js') }}"></script>
+
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% include "_icons.html" %}
+
+  <nav class="navbar">
+    <div class="navbar-left">
+      <a class="navbar-brand" href="{{ url_for('views.index') }}" title="ZeroVault Home">
+        <span class="brand-icon-wrapper">
+          <svg class="icon brand-icon"><use href="#icon-shield"></use></svg>
+        </span>
+        <span class="brand-text">ZeroVault</span>
+        <span class="brand-badge">E2EE</span>
+      </a>
+    </div>
+
+    <div class="navbar-right">
+      <button class="btn-theme-toggle" id="theme-toggle" type="button" aria-label="Toggle dark/light theme" title="Toggle theme">
+        <svg class="icon icon-sun-display"><use href="#icon-sun"></use></svg>
+        <svg class="icon icon-moon-display"><use href="#icon-moon"></use></svg>
+      </button>
+
+      {% if current_user.is_authenticated %}
+        <div class="vault-status-indicator" id="nav-vault-status" title="Encryption keys active in this session">
+          <span class="status-dot"></span>
+          <span class="status-label">Unlocked</span>
+        </div>
+
+        <button class="btn-nav-action" id="nav-lock-vault" type="button" title="Lock vault (wipes master key from memory)">
+          <svg class="icon"><use href="#icon-lock"></use></svg>
+          <span class="btn-label">Lock</span>
+        </button>
+
+        <div class="user-pill" title="Signed in as {{ current_user.username }}">
+          <svg class="icon user-pill-icon"><use href="#icon-user"></use></svg>
+          <span class="user-pill-name">{{ current_user.username }}</span>
+        </div>
+
+        <button class="btn-nav-action btn-logout" id="nav-logout" type="button" title="Sign out completely">
+          <svg class="icon"><use href="#icon-logout"></use></svg>
+          <span class="btn-label">Sign out</span>
+        </button>
+      {% else %}
+        <a class="nav-link" href="{{ url_for('views.login_page') }}">Sign in</a>
+        <a class="nav-link nav-link-cta" href="{{ url_for('views.register_page') }}">Create account</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">
+              <span class="flash-text">{{ message }}</span>
+              <button class="flash-close" type="button" aria-label="Dismiss">✕</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

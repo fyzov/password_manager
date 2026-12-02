@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account — ZeroVault{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-brand-badge">
+        <svg class="icon auth-badge-icon"><use href="#icon-shield"></use></svg>
+      </div>
+      <h1>Create your vault</h1>
+      <p class="auth-subtitle">End-to-end encrypted storage that only you can unlock.</p>
+    </div>
+
+    <div class="security-callout">
+      <svg class="icon security-callout-icon"><use href="#icon-lock"></use></svg>
+      <span>Keys are derived locally via PBKDF2 (600,000 rounds). The server only stores an Argon2 hash of your auth key.</span>
+    </div>
+
+    <form id="register-form" autocomplete="on">
+      <div class="form-group">
+        <label class="form-label" for="username">Choose a Username</label>
+        <div class="input-with-icon">
+          <svg class="icon input-adornment-icon"><use href="#icon-user"></use></svg>
+          <input class="form-input has-icon" type="text" id="username" name="username"
+                 autocomplete="username" required maxlength="80" autofocus placeholder="username">
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Create Master Password</label>
+        <div class="password-input-group">
+          <div class="input-with-icon flex-1">
+            <svg class="icon input-adornment-icon"><use href="#icon-key"></use></svg>
+            <input class="form-input has-icon text-mono" type="password" id="password" name="password"
+                   autocomplete="new-password" required minlength="8" placeholder="Strong master passphrase">
+          </div>
+          <button class="btn-icon btn-pw-toggle" type="button" id="reg-toggle-pw" aria-label="Toggle password visibility" title="Show/Hide">
+            <svg class="icon icon-pw-show"><use href="#icon-eye"></use></svg>
+            <svg class="icon icon-pw-hide hidden"><use href="#icon-eye-off"></use></svg>
+          </button>
+        </div>
+
+        <div class="strength-meter-wrap mt-1">
+          <div class="strength-bar"><div class="strength-bar-fill" id="pw-strength-bar"></div></div>
+          <div class="flex-between strength-meta">
+            <span class="strength-label-text" id="pw-strength-label">—</span>
+            <span class="entropy-badge text-mono" id="pw-entropy">0 bits</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password2">Confirm Master Password</label>
+        <div class="input-with-icon">
+          <svg class="icon input-adornment-icon"><use href="#icon-key"></use></svg>
+          <input class="form-input has-icon text-mono" type="password" id="password2" name="password2"
+                 autocomplete="new-password" required minlength="8" placeholder="Repeat your master passphrase">
+        </div>
+      </div>
+
+      <div class="form-error hidden" id="register-error" role="alert"></div>
+
+      <button class="btn btn-primary btn-block btn-lg mt-2" type="submit" id="register-submit">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        <span>Create Encrypted Vault</span>
+      </button>
+    </form>
+
+    <div class="auth-footer">
+      <p class="text-muted text-sm">
+        Already have an account? <a class="auth-link" href="{{ url_for('views.login_page') }}">Sign in here</a>
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}

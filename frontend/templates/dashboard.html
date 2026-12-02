@@ -1,0 +1,304 @@
+{% extends "base.html" %}
+
+{% block title %}My Vault — ZeroVault{% endblock %}
+
+{% block content %}
+<div class="vault-container">
+
+  <div class="vault-header">
+    <div class="vault-header-title">
+      <h1>Encrypted Vault</h1>
+      <p class="text-muted">Client-side zero-knowledge storage protected by AES-256-GCM.</p>
+    </div>
+    <div class="vault-stats-ribbon" id="vault-stats-ribbon">
+      <div class="stat-pill" title="Total saved credentials">
+        <span class="stat-label">Entries:</span>
+        <strong class="stat-value" id="stat-total-count">0</strong>
+      </div>
+      <div class="stat-pill" title="Distinct folders organizing your vault">
+        <span class="stat-label">Folders:</span>
+        <strong class="stat-value" id="stat-folders-count">0</strong>
+      </div>
+      <div class="stat-pill stat-pill-safe" title="All vault data is locally encrypted">
+        <span class="status-pulse-dot"></span>
+        <span class="stat-label">AES-256-GCM</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="vault-toolbar">
+    <div class="search-wrapper">
+      <svg class="icon search-icon"><use href="#icon-search"></use></svg>
+      <input class="form-input vault-search" type="search" id="search-input"
+             placeholder="Search by title, username, URL, tags or folder…"
+             autocomplete="off" spellcheck="false" aria-label="Search entries">
+      <kbd class="search-kbd" title="Press / to search">/</kbd>
+      <button class="search-clear-btn hidden" id="search-clear-btn" type="button" aria-label="Clear search">✕</button>
+    </div>
+
+    <div class="toolbar-actions">
+      <button class="btn btn-primary" id="btn-new-entry" type="button">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        <span>New entry</span>
+      </button>
+      <button class="btn btn-secondary" id="btn-generator" type="button" title="Open password generator">
+        <svg class="icon"><use href="#icon-sparkles"></use></svg>
+        <span>Generator</span>
+      </button>
+      <button class="btn btn-secondary" id="btn-import" type="button" title="Import credentials from JSON">
+        <svg class="icon"><use href="#icon-upload"></use></svg>
+        <span>Import</span>
+      </button>
+      <button class="btn btn-secondary" id="btn-export" type="button" title="Export encrypted vault backup">
+        <svg class="icon"><use href="#icon-download"></use></svg>
+        <span>Export</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="folder-filter-bar hidden" id="folder-filter-bar" role="tablist" aria-label="Filter by folder">
+  </div>
+
+  <div class="vault-grid" id="vault-grid" data-username="{{ current_user.username }}" aria-live="polite"></div>
+
+  <div class="empty-state hidden" id="empty-state">
+    <div class="empty-state-icon-wrap">
+      <svg class="empty-state-svg" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="12" y="10" width="40" height="48" rx="8" ry="8" stroke-dasharray="4 4"/>
+        <circle cx="32" cy="32" r="10"/>
+        <path d="M32 30v4"/>
+        <circle cx="32" cy="37" r="1" fill="currentColor"/>
+      </svg>
+    </div>
+    <h3 id="empty-state-title">Your vault is empty</h3>
+    <p class="text-muted" id="empty-state-desc">Securely store passwords, logins, and private keys. None of your data ever leaves your device unencrypted.</p>
+    <div class="empty-state-actions">
+      <button class="btn btn-primary" id="empty-state-new-btn" type="button">
+        <svg class="icon"><use href="#icon-plus"></use></svg>
+        <span>Create your first entry</span>
+      </button>
+      <button class="btn btn-secondary" id="empty-state-import-btn" type="button">
+        <svg class="icon"><use href="#icon-upload"></use></svg>
+        <span>Import from backup</span>
+      </button>
+    </div>
+  </div>
+
+</div>
+
+<div class="modal-overlay hidden" id="entry-modal" role="dialog" aria-modal="true" aria-labelledby="entry-modal-title">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <svg class="icon modal-title-icon"><use href="#icon-key"></use></svg>
+        <h2 id="entry-modal-title">New entry</h2>
+      </div>
+      <button class="btn-icon modal-close-btn" type="button" data-close="entry-modal" aria-label="Close dialog">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <form id="entry-form">
+        <div class="form-row">
+          <div class="form-group flex-2">
+            <label class="form-label" for="entry-title">Title <span class="required-star">*</span></label>
+            <input class="form-input" type="text" id="entry-title" required maxlength="256" placeholder="e.g. GitHub, Google, Work Email">
+          </div>
+          <div class="form-group flex-1">
+            <label class="form-label" for="entry-folder">Folder</label>
+            <input class="form-input" type="text" id="entry-folder" maxlength="256" placeholder="e.g. Work, Personal">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-username">Login / Email / Username</label>
+          <div class="input-with-icon">
+            <svg class="icon input-adornment-icon"><use href="#icon-user"></use></svg>
+            <input class="form-input has-icon" type="text" id="entry-username" maxlength="256" autocomplete="off" placeholder="name@example.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <div class="flex-between">
+            <label class="form-label" for="entry-password">Password</label>
+            <div class="password-tools-row">
+              <button class="btn-tool-text" type="button" id="entry-generate">
+                <svg class="icon icon-sm"><use href="#icon-sparkles"></use></svg> Generate
+              </button>
+              <button class="btn-tool-text" type="button" id="entry-check-breach">
+                <svg class="icon icon-sm"><use href="#icon-alert"></use></svg> Check breach
+              </button>
+            </div>
+          </div>
+
+          <div class="password-input-group">
+            <div class="input-with-icon flex-1">
+              <svg class="icon input-adornment-icon"><use href="#icon-key"></use></svg>
+              <input class="form-input text-mono has-icon" type="password" id="entry-password" autocomplete="new-password" placeholder="Enter or generate password">
+            </div>
+            <button class="btn-icon btn-pw-toggle" type="button" id="entry-toggle-pw" aria-label="Toggle password visibility" title="Show/Hide">
+              <svg class="icon icon-pw-show"><use href="#icon-eye"></use></svg>
+              <svg class="icon icon-pw-hide hidden"><use href="#icon-eye-off"></use></svg>
+            </button>
+          </div>
+
+          <div class="strength-meter-wrap mt-1">
+            <div class="strength-bar"><div class="strength-bar-fill" id="entry-strength-bar"></div></div>
+            <div class="flex-between strength-meta">
+              <span class="strength-label-text" id="entry-strength-label">—</span>
+              <span class="entropy-badge text-mono" id="entry-entropy">0 bits</span>
+            </div>
+          </div>
+
+          <div class="hibp-result hidden mt-1" id="entry-hibp" role="status"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-url">Website URL</label>
+          <div class="input-with-icon">
+            <svg class="icon input-adornment-icon"><use href="#icon-globe"></use></svg>
+            <input class="form-input has-icon" type="url" id="entry-url" maxlength="2048" placeholder="https://example.com">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-tags">Tags (comma-separated)</label>
+          <div class="input-with-icon">
+            <svg class="icon input-adornment-icon"><use href="#icon-tag"></use></svg>
+            <input class="form-input has-icon" type="text" id="entry-tags" maxlength="512" placeholder="finance, 2fa, important">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="entry-notes">Encrypted Notes</label>
+          <textarea class="form-input form-textarea" id="entry-notes" rows="3" placeholder="Security questions, recovery keys, or private notes…"></textarea>
+        </div>
+
+        <div class="form-error hidden" id="entry-error" role="alert"></div>
+      </form>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-danger hidden" type="button" id="entry-delete">
+        <svg class="icon"><use href="#icon-trash"></use></svg>
+        <span>Delete</span>
+      </button>
+      <div class="modal-footer-actions ml-auto">
+        <button class="btn btn-secondary" type="button" data-close="entry-modal">Cancel</button>
+        <button class="btn btn-primary" type="submit" form="entry-form" id="entry-save">Save Entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="generator-modal" role="dialog" aria-modal="true" aria-labelledby="gen-modal-title">
+  <div class="modal modal-md">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <svg class="icon modal-title-icon"><use href="#icon-sparkles"></use></svg>
+        <h2 id="gen-modal-title">Password Generator</h2>
+      </div>
+      <button class="btn-icon modal-close-btn" type="button" data-close="generator-modal" aria-label="Close dialog">
+        <svg class="icon"><use href="#icon-close"></use></svg>
+      </button>
+    </div>
+
+    <div class="modal-body">
+      <div class="generator-panel" id="generator-panel">
+        <div class="generator-output-box">
+          <input class="generator-preview-input text-mono" type="text" data-gen-preview readonly aria-label="Generated password">
+          <div class="generator-preview-actions">
+            <button class="btn-icon" type="button" data-gen-button title="Regenerate password">
+              <svg class="icon"><use href="#icon-refresh"></use></svg>
+            </button>
+            <button class="btn-icon" type="button" data-gen-copy title="Copy to clipboard">
+              <svg class="icon"><use href="#icon-copy"></use></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="generator-stats-bar mt-2">
+          <div class="strength-bar"><div class="strength-bar-fill" data-gen-strength-bar></div></div>
+          <div class="flex-between mt-1">
+            <span class="text-muted text-sm">Strength: <strong data-gen-strength class="text-primary">—</strong></span>
+            <span class="text-muted text-sm text-mono">Entropy: <strong data-gen-entropy class="text-primary">—</strong></span>
+          </div>
+        </div>
+
+        <div class="form-group mt-3">
+          <div class="flex-between mb-1">
+            <label class="form-label" for="gen-length">Password Length</label>
+            <span class="badge badge-pill text-mono" data-gen-length-display>20</span>
+          </div>
+          <input type="range" id="gen-length" data-gen-length min="8" max="64" value="20" class="range-slider">
+        </div>
+
+        <div class="form-group mt-2">
+          <label class="form-label mb-1">Character Sets</label>
+          <div class="generator-options-grid">
+            <label class="chip-checkbox">
+              <input type="checkbox" data-gen-uppercase checked>
+              <span class="chip-label">A–Z (Uppercase)</span>
+            </label>
+            <label class="chip-checkbox">
+              <input type="checkbox" data-gen-lowercase checked>
+              <span class="chip-label">a–z (Lowercase)</span>
+            </label>
+            <label class="chip-checkbox">
+              <input type="checkbox" data-gen-digits checked>
+              <span class="chip-label">0–9 (Numbers)</span>
+            </label>
+            <label class="chip-checkbox">
+              <input type="checkbox" data-gen-symbols checked>
+              <span class="chip-label">!@#$ (Symbols)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" type="button" data-close="generator-modal">Close</button>
+      <button class="btn btn-primary" type="button" id="generator-use">Use Password</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="unlock-modal" role="dialog" aria-modal="true" aria-labelledby="unlock-title">
+  <div class="modal modal-sm">
+    <div class="modal-header header-center">
+      <div class="unlock-lock-graphic">
+        <svg class="icon unlock-icon"><use href="#icon-lock"></use></svg>
+      </div>
+      <h2 id="unlock-title">Vault is Locked</h2>
+      <p class="text-muted text-center mt-1 text-sm">
+        Your master password never leaves your device. Enter it to decrypt your credentials in this tab.
+      </p>
+    </div>
+
+    <div class="modal-body">
+      <form id="unlock-form">
+        <div class="form-group">
+          <label class="form-label" for="unlock-password">Master Password</label>
+          <div class="input-with-icon">
+            <svg class="icon input-adornment-icon"><use href="#icon-key"></use></svg>
+            <input class="form-input has-icon" type="password" id="unlock-password" autocomplete="current-password" required autofocus placeholder="Enter master password">
+          </div>
+        </div>
+        <div class="form-error hidden" id="unlock-error" role="alert"></div>
+
+        <div class="form-actions-stack mt-2">
+          <button class="btn btn-primary btn-block btn-lg" type="submit" id="unlock-submit">
+            <svg class="icon"><use href="#icon-unlock"></use></svg>
+            <span>Unlock Vault</span>
+          </button>
+          <button class="btn btn-ghost btn-block mt-1" type="button" id="unlock-logout">Sign out of account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="import-file" accept=".json,application/json" class="hidden" tabindex="-1">
+{% endblock %}
